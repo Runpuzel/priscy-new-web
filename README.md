@@ -1,23 +1,36 @@
-# Priscy Luxury Sandals
+# Priscy Luxury Sandals · Flutter + Supabase
 
-Mobile-first Next.js storefront and operations dashboard for Priscy Luxury Sandals. The interface follows the supplied screen specification and uses GH₵ pricing, category browsing, product variants, order detail capture, WhatsApp handoff, order confirmation, and admin navigation.
+Flutter/Dart storefront starter for Priscy Luxury Sandals. The app is responsive for phone and desktop, uses GH₵ pricing, offers collections, product/size selection, checkout, WhatsApp handoff, and Supabase Auth for administrator sign-in. When no Supabase configuration is provided, the catalogue uses clearly illustrative sample products and order submission is disabled.
 
-## Run locally
+## Requirements
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
+- Flutter 3.22+ / Dart 3.3+
+- A Supabase project
+- Official WhatsApp business number and real product catalogue before launch
+
+## Run
+
+```sh
+flutter pub get
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_KEY \
+  --dart-define=WHATSAPP_NUMBER=23324XXXXXXX
 ```
 
-## Configuration / launch blockers
+For Android/iOS, run with your selected device instead of `-d chrome`. Only a Supabase publishable/anon key belongs in the client app; never embed a service-role key.
 
-- Set the official WhatsApp business number in `NEXT_PUBLIC_WHATSAPP_NUMBER` (international Ghana format, e.g. `23324XXXXXXX`). The confirmation page currently uses a clearly identified placeholder until the official number is provided.
-- Configure the Supabase URL and publishable key in `.env.local`.
-- `supabase/schema.sql` contains the initial tables and row-level security policies. It is not applied yet because the connected Supabase project's database/auth/rest health checks currently report unhealthy and its SQL endpoint times out.
-- Seed real products, variants and stock; replace illustrative storefront catalog data and imagery with approved brand assets.
-- Admin screens currently demonstrate the required operating views with sample figures; they are not production-authenticated or connected to live tables. Do not use for real orders or payment verification until Supabase integration, server-side order/stock validation, admin role enforcement, and audit logging are implemented and tested.
+## Supabase setup
 
-## Important order-handling requirement
+1. Apply `supabase/schema.sql` to the intended project.
+2. Apply `supabase/flutter_order_rpc.sql` after the base schema. It adds a `SECURITY DEFINER` transaction that validates active product/variant stock and price on the database, saves order/item price snapshots, and returns an order reference. It does **not** deduct or reserve stock; admin confirmation is the next operational step.
+3. Create separate users in Supabase Auth, then create active `admin_profiles` rows for authorized user IDs. The owner role controls administrator management. Review RLS policies before launch.
+4. Add actual product rows, image URLs, variant colours/sizes and stock. The included UI uses sample product cards until live products exist.
 
-The visual checkout flow demonstrates the customer journey but does not yet persist orders. Production checkout must call a trusted server-side function that rechecks current price and variant stock, creates a unique reference, persists order/item snapshots, and then returns the message and configured WhatsApp URL. Never treat the client-side sample price, order creation screen, or WhatsApp handoff as proof of payment or confirmed order.
+## Current scope and launch notes
+
+- Customer-facing home, shop/search/category filters, product sheet, size/quantity selection, fulfilment fields, order RPC call, WhatsApp message handoff, and admin sign-in are implemented.
+- Admin sign-in verifies Supabase credentials and active profile; a production operations dashboard (orders, inventory movements, payment verification, reports and audit UI) still needs completion.
+- Checkout currently sends Tan and Greater Accra as defaults; product-specific colour selection, full region selection and phone validation should be completed before production.
+- Order data is saved before WhatsApp is launched. A saved order does not mean WhatsApp was sent, payment was received, or the order was confirmed. Official WhatsApp number and live Supabase credentials are required.
+- Supabase health was unavailable during the previous session, so schema execution against the connected database and live end-to-end tests remain outstanding.

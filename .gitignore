@@ -1,6 +1,16 @@
-node_modules/
-.next/
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+coverage/
+
+# Environment and local IDE files
 .env*
 !.env.example
-.vercel/
-*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
