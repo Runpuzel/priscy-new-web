@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,7 +18,7 @@ const _whatsAppNumber = String.fromEnvironment('WHATSAPP_NUMBER', defaultValue: 
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: _supabaseUrl, anonKey: _supabaseAnonKey);
+  await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseAnonKey);
   runApp(const PriscyApp());
 }
 
@@ -262,10 +262,10 @@ class _StorefrontState extends State<Storefront> {
     return ListView(children: [
       Container(
         height: width < 600 ? 460 : 590,
-        decoration: const BoxDecoration(image: DecorationImage(
+        decoration: BoxDecoration(image: DecorationImage(
             image: NetworkImage(heroImage), fit: BoxFit.cover)),
         child: Container(
-          color: _ink.withOpacity(.38),
+          color: _ink.withValues(alpha: .38),
           padding: EdgeInsets.symmetric(horizontal: width < 600 ? 26 : width * .11, vertical: 70),
           alignment: Alignment.centerLeft,
           child: ConstrainedBox(
@@ -545,10 +545,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       _field('WHATSAPP IF DIFFERENT', whatsapp, 'Optional', required: false, type: TextInputType.phone),
       const SizedBox(height: 12),
       const Align(alignment: Alignment.centerLeft, child: Text('FULFILMENT', style: TextStyle(fontSize: 11))),
-      Wrap(spacing: 8, children: ['delivery', 'pickup'].map((value) => ChoiceChip(label: Text(value == 'delivery' ? 'Delivery' : 'Pickup'), selected: fulfilment == value, onSelected: (_) => setState(() => fulfilment = value)).toList()),
+      Wrap(
+        spacing: 8,
+        children: ['delivery', 'pickup'].map((value) => ChoiceChip(
+          label: Text(value == 'delivery' ? 'Delivery' : 'Pickup'),
+          selected: fulfilment == value,
+          onSelected: (_) => setState(() => fulfilment = value),
+        )).toList(),
+      ),
       if (fulfilment == 'delivery') ...[
         DropdownButtonFormField<DeliveryZone>(
-          value: zone,
+          initialValue: zone,
           decoration: const InputDecoration(labelText: 'DELIVERY REGION'),
           items: zones.map((item) => DropdownMenuItem(value: item, child: Text('${item.region} · GH₵ ${item.fee.toStringAsFixed(2)}'))).toList(),
           onChanged: (value) => setState(() => zone = value),
